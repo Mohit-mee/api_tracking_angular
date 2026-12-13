@@ -1,0 +1,69 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <!-- PulseOps Brand Header -->
+    <div class="brand-header">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <h1>PulseOps <span>AI Regression Hub</span></h1>
+      </div>
+      <span class="live-badge">● System Online</span>
+    </div>
+
+    <div class="heading">
+      <h2>Welcome back</h2>
+      <p class="subtitle">Sign in to access live API telemetry</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert error">⚠ {{ errorMessage() }}</div>
+    }
+
+    @if (successMessage()) {
+      <div class="alert success">✓ {{ successMessage() }}</div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="email">Work Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@company.com"
+          autocomplete="email"
+        />
+        @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+          <small class="field-error">Please enter a valid email address.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-box">
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
+          <button type="button" class="toggle-btn" (click)="togglePassword()">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <small class="field-error">Password must be at least 6 characters.</small>
+        }
+      </div>
+
+      <button type="submit" class="submit-btn" [disabled]="isLoading()">
+        {{ isLoading() ? 'Authenticating...' : 'Sign In to Dashboard →' }}
+      </button>
+    </form>
+
+    <div class="card-footer">
+      <span class="env-badge">PROD • US-EAST</span>
+      <span>JWT Encrypted Session</span>
+    </div>
+  </div>
+</div>

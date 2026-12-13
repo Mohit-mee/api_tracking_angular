@@ -1,0 +1,122 @@
+<div class="shell">
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse-dot"></span>
+      <h1>PulseOps <span>AI Regression Hub</span></h1>
+    </div>
+    <div class="topbar-meta">
+      <span class="env-badge">PROD • US-EAST</span>
+      <span class="live-badge">● Live Telemetry</span>
+    </div>
+  </header>
+
+  <!-- KPI Row -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-label">System Pass Rate</span>
+      <div class="kpi-value" [class.good]="passRate() >= 80">{{ passRate() }}%</div>
+      <span class="kpi-sub">Computed in real time</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Avg API Latency</span>
+      <div class="kpi-value">{{ avgLatency() }}<span>ms</span></div>
+      <span class="kpi-sub">Across {{ checks().length }} monitored routes</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Active Regressions</span>
+      <div class="kpi-value danger">{{ failedCount() }}</div>
+      <span class="kpi-sub">Requires immediate triage</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Flaky Endpoints</span>
+      <div class="kpi-value warn">{{ flakyCount() }}</div>
+      <span class="kpi-sub">Intermittent failures</span>
+    </div>
+  </section>
+
+  <!-- Main Workspace: Table + Inspector -->
+  <div class="workspace">
+    <!-- Left: Filterable Feed -->
+    <section class="panel feed-panel">
+      <div class="toolbar">
+        <div class="tabs">
+          <button [class.active]="activeFilter() === 'all'" (click)="activeFilter.set('all')">All</button>
+          <button [class.active]="activeFilter() === 'failed'" (click)="activeFilter.set('failed')">Failed</button>
+          <button [class.active]="activeFilter() === 'flaky'" (click)="activeFilter.set('flaky')">Flaky</button>
+          <button [class.active]="activeFilter() === 'passed'" (click)="activeFilter.set('passed')">Passed</button>
+        </div>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search endpoint or service..."
+          (input)="onSearch($event)"
+        />
+      </div>
+
+      <div class="table-wrap">
+        @for (item of checks(); track item.id) {
+          <div
+            class="check-row"
+            [class.selected]="selectedCheck()?.id === item.id"
+            (click)="selectCheck(item)"
+          >
+            <div class="row-left">
+              <span class="method" [attr.data-method]="item.method">{{ item.method }}</span>
+              <div>
+                <div class="endpoint">{{ item.endpoint }}</div>
+                <!-- <div class="service">{{ item.service }} • {{ item.lastRun }}</div> -->
+              </div>
+              <!-- {{apiMessage() | json}} -->
+            </div>
+
+            <div class="row-right">
+              <span class="latency">{{ item.latencyMs }}ms</span>
+              <span class="status-pill" [attr.data-status]="item.status">
+                {{ item.status }} ({{ item.statusCode }})
+              </span>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-state">No endpoints match your current filter.</div>
+        }
+      </div>
+    </section>
+
+    <!-- Right: AI Root-Cause & Contract Diff Inspector -->
+    <aside class="panel inspector-panel">
+      @if (selectedCheck(); as current) {
+        <div class="inspector-header">
+          <div>
+            <span class="inspector-id">{{ current.id }} • {{ current.service }}</span>
+            <h2>{{ current.endpoint }}</h2>
+          </div>
+          <button
+            class="replay-btn"
+            
+          >
+            <!-- {{ replayingId() === current.id ? 'Replaying...' : '↻ Replay Request' }} -->
+          </button>
+        </div>
+
+        <div class="ai-box" [attr.data-status]="current.status">
+          <div class="ai-title">✦ AI Root-Cause Triage</div>
+          <!-- <p>{{ current.aiSummary }}</p> -->
+        </div>
+
+        <div class="diff-grid">
+          <div class="code-box">
+            <div class="code-label">Expected Contract</div>
+            <!-- <pre><code>{{ current.expectedJson }}</code></pre> -->
+          </div>
+          <div class="code-box">
+            <div class="code-label">Actual Response ({{ current.statusCode }})</div>
+            <!-- <pre><code>{{ current.actualJson }}</code></pre> -->
+          </div>
+        </div>
+      } @else {
+        <div class="empty-state">Select an endpoint to inspect its payload diff.</div>
+      }
+    </aside>
+  </div>
+</div>
